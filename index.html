@@ -1,133 +1,158 @@
 from pathlib import Path
 import base64
 
-image_path = Path("/mnt/data/image(9).webp")
-image_bytes = image_path.read_bytes()
-image_b64 = base64.b64encode(image_bytes).decode("ascii")
+img = Path("/mnt/data/image(9).webp")
+if not img.exists():
+    raise FileNotFoundError("A imagem anexada não está disponível neste ambiente.")
 
-html = f"""<!DOCTYPE html>
+b64 = base64.b64encode(img.read_bytes()).decode("ascii")
+
+html = """<!doctype html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Quem é o melhor estagiário?</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>O melhor estagiário</title>
   <style>
-    * {{ box-sizing: border-box; }}
-    body {{
+    * { box-sizing: border-box; }
+
+    body {
       margin: 0;
       min-height: 100vh;
-      display: grid;
-      place-items: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       padding: 24px;
-      font-family: Arial, Helvetica, sans-serif;
-      background: linear-gradient(135deg, #101827, #263449);
-      color: #f8fafc;
-    }}
-    main {{
-      width: min(100%, 560px);
-      padding: 36px 28px;
+      background: #111827;
+      color: #fff;
+      font-family: Arial, sans-serif;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 560px;
+      padding: 32px 24px;
       text-align: center;
-      background: rgba(255,255,255,.08);
-      border: 1px solid rgba(255,255,255,.14);
-      border-radius: 22px;
-      box-shadow: 0 24px 70px rgba(0,0,0,.35);
-      backdrop-filter: blur(10px);
-    }}
-    h1 {{ margin: 0 0 12px; font-size: clamp(1.7rem, 5vw, 2.4rem); }}
-    p {{ color: #cbd5e1; line-height: 1.5; }}
-    form {{ display: flex; gap: 10px; margin-top: 26px; }}
-    input {{
+      background: #1f2937;
+      border-radius: 18px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, .3);
+    }
+
+    h1 { margin-top: 0; }
+
+    p { color: #d1d5db; line-height: 1.5; }
+
+    form {
+      display: flex;
+      gap: 10px;
+      margin-top: 24px;
+    }
+
+    input {
       flex: 1;
       min-width: 0;
-      padding: 15px 16px;
-      border: 1px solid #64748b;
-      border-radius: 12px;
-      background: #f8fafc;
-      color: #0f172a;
-      font-size: 1rem;
-      outline: none;
-    }}
-    input:focus {{ border-color: #38bdf8; box-shadow: 0 0 0 3px rgba(56,189,248,.2); }}
-    button {{
-      padding: 0 22px;
+      padding: 14px;
       border: 0;
-      border-radius: 12px;
+      border-radius: 9px;
+      font-size: 16px;
+    }
+
+    button {
+      padding: 14px 20px;
+      border: 0;
+      border-radius: 9px;
       background: #38bdf8;
       color: #082f49;
-      font-weight: 700;
-      font-size: 1rem;
+      font-size: 16px;
+      font-weight: bold;
       cursor: pointer;
-    }}
-    button:hover {{ background: #7dd3fc; }}
-    #feedback {{ min-height: 24px; margin-top: 18px; font-weight: 700; }}
-    #success {{ display: none; margin-top: 28px; animation: appear .5s ease; }}
-    #success img {{
+    }
+
+    button:hover { background: #7dd3fc; }
+
+    #feedback {
+      min-height: 24px;
+      margin-top: 16px;
+      font-weight: bold;
+      color: #fca5a5;
+    }
+
+    #resultado { display: none; margin-top: 24px; }
+
+    #resultado img {
       display: block;
       width: 100%;
-      max-height: 430px;
-      object-fit: contain;
-      border-radius: 14px;
-      background: #0b1220;
-    }}
-    #success .caption {{
-      margin: 18px 0 0;
-      color: #f8fafc;
-      font-size: clamp(1.1rem, 3.5vw, 1.35rem);
-      font-weight: 700;
-    }}
-    @keyframes appear {{
-      from {{ opacity: 0; transform: translateY(12px); }}
-      to {{ opacity: 1; transform: translateY(0); }}
-    }}
-    @media (max-width: 430px) {{
-      main {{ padding: 28px 18px; }}
-      form {{ flex-direction: column; }}
-      button {{ padding: 15px; }}
-    }}
+      height: auto;
+      border-radius: 12px;
+    }
+
+    #resultado .legenda {
+      margin-top: 18px;
+      color: white;
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    @media (max-width: 480px) {
+      form { flex-direction: column; }
+    }
   </style>
 </head>
 <body>
-  <main>
-    <section id="question">
+  <main class="container">
+    <section id="pergunta">
       <h1>Quem foi o melhor estagiário que já existiu?</h1>
       <p>Digite o nome da pessoa que marcou a história.</p>
-      <form id="answerForm">
-        <input id="answer" type="text" placeholder="Digite o nome..." autocomplete="off" required>
+
+      <form id="formResposta">
+        <input
+          id="resposta"
+          type="text"
+          placeholder="Digite o nome..."
+          autocomplete="off"
+          required
+        >
         <button type="submit">Responder</button>
       </form>
+
       <div id="feedback" role="status" aria-live="polite"></div>
     </section>
 
-    <section id="success" aria-live="polite">
-      <img src="data:image/webp;base64,{image_b64}" alt="Gorila fazendo um gesto com a mão">
-      <p class="caption">Bom mesmo, muito obrigado. Amo vcs saudade sempre</p>
+    <section id="resultado" aria-live="polite">
+      <img
+        src="data:image/webp;base64,IMAGE_BASE64"
+        alt="Gorila fazendo um gesto com a mão"
+      >
+      <p class="legenda">Bom mesmo, muito obrigado. Amo vcs saudade sempre</p>
     </section>
   </main>
 
   <script>
-    const form = document.getElementById("answerForm");
-    const input = document.getElementById("answer");
+    const form = document.getElementById("formResposta");
+    const campo = document.getElementById("resposta");
     const feedback = document.getElementById("feedback");
-    const question = document.getElementById("question");
-    const success = document.getElementById("success");
+    const pergunta = document.getElementById("pergunta");
+    const resultado = document.getElementById("resultado");
 
-    form.addEventListener("submit", function (event) {{
+    form.addEventListener("submit", function (event) {
       event.preventDefault();
 
-      if (input.value.trim().toLocaleLowerCase("pt-BR") === "gustavo") {{
-        question.style.display = "none";
-        success.style.display = "block";
-      }} else {{
+      const nome = campo.value.trim().toLowerCase();
+
+      if (nome === "gustavo") {
+        pergunta.style.display = "none";
+        resultado.style.display = "block";
+      } else {
         feedback.textContent = "Resposta errada! Tente novamente.";
-        feedback.style.color = "#fca5a5";
-        input.select();
-      }}
-    }});
+        campo.focus();
+        campo.select();
+      }
+    });
   </script>
 </body>
 </html>
-"""
+""".replace("IMAGE_BASE64", b64)
 
-output_path = Path("/mnt/data/index.html")
-output_path.write_text(html, encoding="utf-8")
-print(f"Arquivo criado: {output_path} ({output_path.stat().st_size:,} bytes)")
+out = Path("/mnt/data/index.html")
+out.write_text(html, encoding="utf-8")
+print(f"index.html corrigido criado ({out.stat().st_size:,} bytes).")
