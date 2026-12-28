@@ -1,1 +1,133 @@
-# teste
+from pathlib import Path
+import base64
+
+image_path = Path("/mnt/data/image(9).webp")
+image_bytes = image_path.read_bytes()
+image_b64 = base64.b64encode(image_bytes).decode("ascii")
+
+html = f"""<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quem é o melhor estagiário?</title>
+  <style>
+    * {{ box-sizing: border-box; }}
+    body {{
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(135deg, #101827, #263449);
+      color: #f8fafc;
+    }}
+    main {{
+      width: min(100%, 560px);
+      padding: 36px 28px;
+      text-align: center;
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 22px;
+      box-shadow: 0 24px 70px rgba(0,0,0,.35);
+      backdrop-filter: blur(10px);
+    }}
+    h1 {{ margin: 0 0 12px; font-size: clamp(1.7rem, 5vw, 2.4rem); }}
+    p {{ color: #cbd5e1; line-height: 1.5; }}
+    form {{ display: flex; gap: 10px; margin-top: 26px; }}
+    input {{
+      flex: 1;
+      min-width: 0;
+      padding: 15px 16px;
+      border: 1px solid #64748b;
+      border-radius: 12px;
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: 1rem;
+      outline: none;
+    }}
+    input:focus {{ border-color: #38bdf8; box-shadow: 0 0 0 3px rgba(56,189,248,.2); }}
+    button {{
+      padding: 0 22px;
+      border: 0;
+      border-radius: 12px;
+      background: #38bdf8;
+      color: #082f49;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+    }}
+    button:hover {{ background: #7dd3fc; }}
+    #feedback {{ min-height: 24px; margin-top: 18px; font-weight: 700; }}
+    #success {{ display: none; margin-top: 28px; animation: appear .5s ease; }}
+    #success img {{
+      display: block;
+      width: 100%;
+      max-height: 430px;
+      object-fit: contain;
+      border-radius: 14px;
+      background: #0b1220;
+    }}
+    #success .caption {{
+      margin: 18px 0 0;
+      color: #f8fafc;
+      font-size: clamp(1.1rem, 3.5vw, 1.35rem);
+      font-weight: 700;
+    }}
+    @keyframes appear {{
+      from {{ opacity: 0; transform: translateY(12px); }}
+      to {{ opacity: 1; transform: translateY(0); }}
+    }}
+    @media (max-width: 430px) {{
+      main {{ padding: 28px 18px; }}
+      form {{ flex-direction: column; }}
+      button {{ padding: 15px; }}
+    }}
+  </style>
+</head>
+<body>
+  <main>
+    <section id="question">
+      <h1>Quem foi o melhor estagiário que já existiu?</h1>
+      <p>Digite o nome da pessoa que marcou a história.</p>
+      <form id="answerForm">
+        <input id="answer" type="text" placeholder="Digite o nome..." autocomplete="off" required>
+        <button type="submit">Responder</button>
+      </form>
+      <div id="feedback" role="status" aria-live="polite"></div>
+    </section>
+
+    <section id="success" aria-live="polite">
+      <img src="data:image/webp;base64,{image_b64}" alt="Gorila fazendo um gesto com a mão">
+      <p class="caption">Bom mesmo, muito obrigado. Amo vcs saudade sempre</p>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById("answerForm");
+    const input = document.getElementById("answer");
+    const feedback = document.getElementById("feedback");
+    const question = document.getElementById("question");
+    const success = document.getElementById("success");
+
+    form.addEventListener("submit", function (event) {{
+      event.preventDefault();
+
+      if (input.value.trim().toLocaleLowerCase("pt-BR") === "gustavo") {{
+        question.style.display = "none";
+        success.style.display = "block";
+      }} else {{
+        feedback.textContent = "Resposta errada! Tente novamente.";
+        feedback.style.color = "#fca5a5";
+        input.select();
+      }}
+    }});
+  </script>
+</body>
+</html>
+"""
+
+output_path = Path("/mnt/data/index.html")
+output_path.write_text(html, encoding="utf-8")
+print(f"Arquivo criado: {output_path} ({output_path.stat().st_size:,} bytes)")
